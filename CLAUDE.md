@@ -65,6 +65,8 @@ claude plugin validate . --strict
 | `--json` | 検証レポートを stdout に1つのJSONオブジェクトとして出力する。終了コードは通常時と同じ |
 | `--strict` | ランタイムが許容する警告（未知フィールド、メタデータ不足など）もエラーとして扱う |
 
+`claude plugin validate` は、プラグインやマーケットプレイスのファイルが名指すコマンド・サーバーを `Runs` リストに表示します。Mod については、`$.command.register` / `$.tool.register` / `$.agent.register` の呼び出しで登録される名前を一覧表示し、`--json` の出力にも含めます。他の名前を登録しうる呼び出しには印が付きます。また、プロンプト欄で Enter を取りうる `ui.key` フックを持つ Mod も一覧表示します。
+
 `--json` の出力のトップレベルには `success`（終了コードと同じ判定）、`strict`、`target`、`manifest`（マニフェストの検証結果。無い場合は `null`）、`contents`（ファイルごとの `file` / `errors` / `warnings` / `notes`。問題のないファイルは含まれない）などのフィールドが入ります。
 
 | 終了コード | 意味 |

@@ -93,7 +93,9 @@ Claude Code は hooks モジュールのソースを実行前に静的解析し�
 |------|---------|------|
 | セッション | `session.start` | 起動時に1回。コマンド登録・タイマー開始・ペインを開く。`/clear` `/resume` `/branch` では再発火しない（`classic.SessionStart` で拾う） |
 | | `session.measure` | 各ターン後、およびレート制限の使用率が1ポイント動いたとき。`$.session.usage()` と同じ値がプッシュされる |
-| | `session.end` | 終了時（短い時間予算内） |
+| | `session.end` | 終了時（短い時間予算内）。Claude Code の自己再起動時（`/tui` など）にも発火し、Mod のプラグインを無効化・アンインストールしたときは reason が `unload` になる |
+| | `session.load` | `/resume` `/clear` `/branch` `/rewind` の実行時。Mod が拒否（veto）できる。`*` / `session.*` の hook も受け取る |
+| | `session.state` | セッションの状態（busy / waiting / idle）。`$.session.info()` の `state` にも入る。`*` / `session.*` の hook も受け取る |
 | ターン | `turn.start` / `turn.step` / `turn.complete` | ターンの開始・各モデルリクエスト・完了（`e.usage`, `e.durationMs`） |
 | ツール | `tool.call` / `tool.check` / `tool.describe` | ツール呼び出しの観察・拒否・書き換え、権限判定、説明文の書き換え |
 | プロンプト | `prompt.submit` | 送信時。`e.command`（`{ name, args }`）があればスラッシュコマンドの送信 |
@@ -103,6 +105,7 @@ Claude Code は hooks モジュールのソースを実行前に静的解析し�
 | | `prompt.compose` / `prompt.section` / `prompt.context` | システムプロンプトや初回コンテキストの組み立て |
 | スキル | `skill.prompt` | スキル本文をモデル向けに展開するとき（`/name`、Skill ツール、プリロード）。`e.skill` / `e.path`（SKILL.md の絶対パス）/ `e.frontmatter` / `e.text` / `e.source` |
 | コマンド | `command.run` / `command.describe` | スラッシュコマンドの実行（自前登録したコマンドへの応答）、一覧での説明 |
+| キー | `ui.key` | ターミナルのみ。この event を指定した hook が、入力欄・ペイン・入力欄の上で押されたキーを素通しする、取る、または編集・移動の操作に置き換える |
 | 描画 | `ui.render` | 描画サイトへのツリー供給（下記） |
 | | `ui.press` / `ui.input` / `ui.select` | Button / Input / Select の操作 |
 
@@ -192,6 +195,40 @@ if (auth) {                                 // API キー・ゲートウェイ�
 - `$.command.list()`: スラッシュコマンド一覧（`name` / `description` / `source` / `plugin`）。ファイルパスは含まない
 - 組み込みガード（`cc-plugin-sec-default`）が読み込まれるセッション（managed settings がある端末、または Team / Enterprise の `/login`）では、ユーザーの Mod の `skill.prompt` / `prompt.compose` / `prompt.section` / `prompt.context` / `classic.<Event>` などの hook は動かない
 
+## Mods API の主な項目
+
+型定義が一次情報。ここでは CHANGELOG に記載のある項目だけを挙げる。値の範囲や既定値などの細部は型定義で確認する。
+
+| 分類 | 項目 |
+|------|------|
+| `$.prompt.submit` | `consent`: 押下・入力したコマンド・回答への応答として送るプロンプトは、ユーザー自身が始めたターンとして扱われる。`wait: false`: 実行中のターンの次のステップで投入する（ターン終了を待たない）。`next.origin.isByPerson` で判別できる |
+| `$.session` | `load`（resume / clear / branch / rewind をターンの合間に実行）。`messages({ id })` は同プロジェクトの別の保存済みセッション（ターミナルセッションの Mod 向け）、`messages({ name })` は名前付き行を読む。`append` は `name` / `data` を受け取り、名前付き行は content なしでもよい。`waitUntil` は `claude -p` / SDK の終了時に最大30秒待つ。`usage()` / `session.measure` に `promptCache`（キャッシュが温かいか・期限・直近のミスの理由） |
+| `$.state` | `plugin: "engine"` 向けに読み取り専用の値（権限モードとルール、MCP サーバー、端末フォーカス、ロード済みプラグイン）。`$.state.set` の `lasts: "transcript"` は resume・fork で値が戻り、rewind に追従し、compaction を越えて残る |
+| `$.fs` | `stat` が `version` を返し、`write` / `remove` が `ifVersion` を受け取る（compare-and-set）。`remove` / `rename` / `copy`、`write` でのバイト書き込み |
+| `$.store` | キーをバージョン付きで読み、`set` / `delete` に `ifVersion` を渡すと、キーがそのバージョンのときだけ実行される |
+| `$.http` | `stream`（本文を届いた分だけ読む）。`fetch` は `{ base64 }` の本文、`timeoutMs`（最大10分）、`redirect: "manual"` を受け付ける |
+| `$.process` | `terminal` / `sandbox` オプション |
+| `$.model` | `stream`（書かれた分だけ読む）。`complete` は `schema`（JSON 応答）と `thinking`（拡張思考）を受け付け、結果に応答したモデル名が入る |
+| `$.ui` | `render`（他の Mod がラップ・再スタイル・置き換えできるコンポーネントを描く）。`toast` は `place` / `key` / `priority` で通知バーの1行を保持・置換・削除できる。`open` は `wait` を渡すとペインが閉じるまで解決せず、`$.ui.close` に渡した `value` で解決する |
+| `$.tool.register` | traits: read-only / concurrency-safe / destructive / runs code / search hint / when-to-use 行 / display title。`tool.run` の応答に `content`（テキスト・画像ブロック）と `isEnd`（その呼び出しの後でターンを終える）を返せる |
+| 登録の戻り値 | `$.command.register` / `$.tool.register` / `$.agent.register` は `dispose()` を持つ値を返す |
+| noun のメソッド | `async function*` で書くとストリームできる。第2引数に既定値のない引数を取ると `{ signal }` が渡される |
+| `next.origin` | 自分の `$` 呼び出しには `pluginId`（該当する場合は `isOfficial`）が入る。noun のイベントには `agentId` / `tool_use_id` が入り、どのサブエージェント・ツール呼び出しからの要求か判別できる。origin を厳密比較する Mod のテストは、これらのフィールドも含める |
+| テレメトリ | Mod は独自のレコードを `claude_code.plugin_event` として OpenTelemetry コレクターへ送れる |
+
+### 描画サイトと要素
+
+- 描画サイト: `CommandRow`（コマンドのスラッシュメニュー上のラベル）、`Placeholder`（空の入力欄に出る薄い例示行）、`Ask`（ツールの権限プロンプトの上に説明を描く）
+- `AskUserQuestion` の描画 props に `tool_use_id` が入る
+- 名前付き行（`$.session.append` の `name`）は、端末が行の名前で `ui.render` を発火する。描く Mod がなければ、その行のテキストを薄い1行で表示する
+- Button の hotkey には `/` や `?` などの句読点も使える
+
+### `/plugin` の表示
+
+- `Used by` 行: Mod が提供する noun を呼ぶ Mod の一覧
+- 「Example prompts」スイッチ: 「Try …」の例示を切り替える
+- TODO: 要確認 — Built-in タブの内容は、公式の Mods 関連ページ（api / events）に記載なし
+
 ## 開発と読み込み
 
 | 方法 | 説明 |
@@ -230,7 +267,7 @@ claude plugin test plugins/my-mod
 | ツリー | テキスト先頭 100,000 文字、ネスト 32 階層、要素とテキスト子は合計 20,000 |
 | `$.fs.read` / `$.fs.write` | 1ファイル 4 MiB（write は atomic ではない） |
 | `$.process.run` | 既定 30 秒・最大 10 分 |
-| `$.http.fetch` | 本文 4 MiB、1呼び出し 30 秒 |
+| `$.http.fetch` | 本文 4 MiB、1呼び出し 30 秒（`timeoutMs` で最大10分） |
 | `$.store` | 合計 4 MiB |
 | トースト | 既定 4 秒 |
 
