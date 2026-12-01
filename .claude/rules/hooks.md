@@ -162,6 +162,8 @@ Bashコマンドを実行:
 
 `async`（オプション）: `true`を指定するとフックを非同期で実行し、結果を待たずにツール実行を続行します。
 
+`asyncRewake`（オプション）: `true` を指定するとフックをバックグラウンドで実行し、終了コード 2 で Claude を起こす。stderr（空なら stdout）がシステムリマインダーとして Claude に渡される。終了コード 2 で素早く終了し続けるフックでは、連続8回で起こすのを止める。この上限は環境変数 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` で変更できる（出典: 公式 hooks の `asyncRewake` フィールド表、CHANGELOG）。TODO: 要確認 — `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` の値の形式は hooks.md（公式）の先頭100,000文字に記載なし。
+
 **async フックの stdin**: `async: true` で実行されるフックでも `bash read -r` 等を使用して stdin を正常に受け取れます。
 
 ### prompt（LLM評価）
