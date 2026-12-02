@@ -616,6 +616,8 @@ printf '{"continue": true, "terminalSequence": "\a"}'
 |-----------|---|------|
 | `updatedToolOutput` | string | ツールの出力を置き換える文字列。すべてのツール（Bash、Edit、Write、MCPツール等）に対応 |
 
+> **注意**: `updatedToolOutput` の値はツール自身の出力の形（output shape）に合わせる必要があります。管理（managed）`PostToolUse` フックの書き換えをツールが使えない場合、Claude にはその旨を伝えるエラーが返ります。書き換えを維持するには、ツール自身の出力の形で返してください。
+>
 > **注意**: フックスクリプトが **50K文字を超える出力** を返した場合、コンテキストに直接注入される代わりに **ディスクに保存** され、ファイルパスとプレビューのみが提供されます。大量の出力を返すフックの動作に注意してください。
 >
 > **注意**: `permissionDecision: "ask"` を返しても、`permissions.deny` ルールが設定されている場合は **deny が優先** されます。
