@@ -97,6 +97,8 @@ my-plugin/
 
 `bin/` ディレクトリは plugin.json での指定不要で自動的に PATH に追加されます。
 
+claude.ai と Cowork はトップレベルに `bin/` ディレクトリがあるプラグインをインストールしません。`claude plugin validate` は `bin/` にファイルがあるプラグインに警告を出し、`--strict` ではこのプラグインが失敗します。
+
 ## `experimental` ブロック
 
 `themes` と `monitors` は `"experimental"` ブロック配下に宣言することが推奨されます。トップレベル宣言も動作しますが、`claude plugin validate` が警告を出します。

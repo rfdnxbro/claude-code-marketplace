@@ -75,6 +75,7 @@ class TestValidateHooksJson:
             "Elicitation",
             "ElicitationResult",
             "StopFailure",
+            "Interrupt",
             "PermissionDenied",
             "MessageDisplay",
             "PreModelSwitch",

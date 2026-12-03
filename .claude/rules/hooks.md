@@ -106,6 +106,7 @@ TODO: 要確認 — 上限を超えた場合の挙動（超過分が無視され
 | `Notification` | 通知発行時 | ✓ |
 | `Stop` | Claude終了時 | × |
 | `StopFailure` | APIエラー（レート制限・認証失敗など）でターンが終了した時 | × |
+| `Interrupt` | ターンが中断された時。人・別セッション・システムのどれが止めたかを示す | × |
 | `SubagentStart` | サブエージェント起動時 | ✓ |
 | `SubagentStop` | サブエージェント終了時 | ✓ |
 | `PreCompact` | コンパクト前（exit code 2または`{"decision":"block"}`でブロック可能） | ✓ |

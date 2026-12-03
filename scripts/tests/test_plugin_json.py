@@ -1347,3 +1347,33 @@ class TestModTypes:
         content = json.dumps({"name": "my-mod", "types": ["./types/index.d.ts"]})
         result = validate_plugin_json(Path("plugin.json"), content)
         assert any("types" in e and "文字列" in e for e in result.errors)
+
+
+class TestBinDirectoryWarning:
+    """bin/ にファイルがある場合の警告テスト"""
+
+    def _write_plugin(self, tmp_path: Path) -> Path:
+        manifest_dir = tmp_path / ".claude-plugin"
+        manifest_dir.mkdir()
+        manifest = manifest_dir / "plugin.json"
+        manifest.write_text(json.dumps({"name": "my-plugin"}))
+        return manifest
+
+    def test_bin_with_files_warns(self, tmp_path):
+        manifest = self._write_plugin(tmp_path)
+        (tmp_path / "bin").mkdir()
+        (tmp_path / "bin" / "my-tool").write_text("#!/bin/bash\n")
+        result = validate_plugin_json(manifest, manifest.read_text())
+        assert not result.has_errors()
+        assert any("bin/" in w and "claude.ai" in w for w in result.warnings)
+
+    def test_empty_bin_no_warning(self, tmp_path):
+        manifest = self._write_plugin(tmp_path)
+        (tmp_path / "bin").mkdir()
+        result = validate_plugin_json(manifest, manifest.read_text())
+        assert not any("bin/" in w for w in result.warnings)
+
+    def test_no_bin_no_warning(self, tmp_path):
+        manifest = self._write_plugin(tmp_path)
+        result = validate_plugin_json(manifest, manifest.read_text())
+        assert not any("bin/" in w for w in result.warnings)
