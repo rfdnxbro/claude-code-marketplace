@@ -415,6 +415,14 @@ def validate_plugin_json(file_path: Path, content: str) -> ValidationResult:
                 f"宣言することを推奨します（v2.1.129以降）。トップレベル宣言も引き続き動作します"
             )
 
+    # プラグインルート直下の bin/ にファイルがある場合は警告（claude.ai が拒否する）
+    bin_dir = file_path.parent.parent / "bin"
+    if bin_dir.is_dir() and any(bin_dir.iterdir()):
+        result.add_warning(
+            f"{file_path.name}: bin/ にファイルがあるプラグインはclaude.aiが拒否します"
+            "（claude plugin validate --strict では失敗します）"
+        )
+
     return result
 
 

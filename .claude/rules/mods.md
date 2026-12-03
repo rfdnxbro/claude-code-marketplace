@@ -91,9 +91,10 @@ Claude Code は hooks モジュールのソースを実行前に静的解析し�
 
 | 分類 | イベント | 用途 |
 |------|---------|------|
-| セッション | `session.start` | 起動時に1回。コマンド登録・タイマー開始・ペインを開く。`/clear` `/resume` `/branch` では再発火しない（`classic.SessionStart` で拾う） |
+| セッション | `session.start` | 起動時に1回。コマンド登録・タイマー開始・ペインを開く。hook 内で `on()` を呼べるため、fetch や MCP 呼び出しの結果に基づいて hook を登録できる。`/clear` `/resume` `/branch` では再発火しない（`classic.SessionStart` で拾う） |
 | | `session.measure` | 各ターン後、およびレート制限の使用率が1ポイント動いたとき。`$.session.usage()` と同じ値がプッシュされる |
 | | `session.end` | 終了時（短い時間予算内） |
+| | `session.stop` | Stop の送信時。`e.source` と `e.via` で、誰が Stop を送り、どう届いたかが分かる |
 | ターン | `turn.start` / `turn.step` / `turn.complete` | ターンの開始・各モデルリクエスト・完了（`e.usage`, `e.durationMs`） |
 | ツール | `tool.call` / `tool.check` / `tool.describe` | ツール呼び出しの観察・拒否・書き換え、権限判定、説明文の書き換え |
 | プロンプト | `prompt.submit` | 送信時。`e.command`（`{ name, args }`）があればスラッシュコマンドの送信 |
@@ -230,11 +231,15 @@ claude plugin test plugins/my-mod
 | ツリー | テキスト先頭 100,000 文字、ネスト 32 階層、要素とテキスト子は合計 20,000 |
 | `$.fs.read` / `$.fs.write` | 1ファイル 4 MiB（write は atomic ではない） |
 | `$.process.run` | 既定 30 秒・最大 10 分 |
+| `$.process.open` | 長寿命の子プロセスを保持する |
 | `$.http.fetch` | 本文 4 MiB、1呼び出し 30 秒 |
 | `$.store` | 合計 4 MiB |
 | トースト | 既定 4 秒 |
 
 - Mod はユーザー権限で動き、サンドボックスの対象外。`$.fs` / `$.process` にはパーミッションルールも PreToolUse hook も適用されない
 - 組織は managed settings の `pluginConfigs` で組み込みガードに `allowManagedModsOnly: true` を渡すと、ユーザーの Mod を止められる
+
+- `view.isScrolledBack` は、フルスクリーンのトランスクリプトが最下部からスクロールされているかを示す
+- TODO: 要確認 — `session.stop` の `source` / `via` の取り得る値、`$.process.open` の引数・戻り値・上限、`view.isScrolledBack` の参照方法は、plugins/mods/events.md・api.md・reference.md・interface.md に記載なし（型定義 `claude-code/index.d.ts` で確認する）
 
 > 出典: 公式ドキュメント [Mods overview](https://code.claude.com/docs/en/plugins/mods/overview)、[Create a mod](https://code.claude.com/docs/en/plugins/mods/create)、[Draw in the interface with a mod](https://code.claude.com/docs/en/plugins/mods/interface)、[React to events with a mod](https://code.claude.com/docs/en/plugins/mods/events)、[Use the mods API](https://code.claude.com/docs/en/plugins/mods/api)、[Mods reference](https://code.claude.com/docs/en/plugins/mods/reference)、[Manage mods for your organization](https://code.claude.com/docs/en/plugins/mods/admin)、および Claude Code 同梱の型定義（`claude-code/index.d.ts`）

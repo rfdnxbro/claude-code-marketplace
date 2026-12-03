@@ -169,6 +169,7 @@ def validate_hooks_json(file_path: Path, content: str) -> ValidationResult:
         "Elicitation",
         "ElicitationResult",
         "StopFailure",
+        "Interrupt",
         "PermissionDenied",
         "MessageDisplay",
         "PreModelSwitch",
