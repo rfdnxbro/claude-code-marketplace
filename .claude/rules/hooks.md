@@ -845,6 +845,13 @@ fi
 |-----------|---|------|
 | `duration_ms` | number | ツール実行時間（ミリ秒）。パーミッションプロンプトと PreToolUse フックの実行時間を除く |
 
+### MCPツールのフック入力の `mcp_server`
+
+MCPツールを対象とするフックの入力には、MCPサーバーの詳細を表す `mcp_server` オブジェクトが含まれます。`name`（サーバー名）と `source`（サーバー定義の出どころ）に加えて、`built_in` が渡されることがあります。`built_in` は Claude Desktop が自身のサーバーに設定します。これらのサーバーにはコマンドを実行するものやコンピューターを操作するものがあります。
+
+- 信頼判断は `name` やツール名の `mcp__<server>__` プレフィックスではなく `source` に基づいて行う
+- TODO: 要確認 — `built_in` の型と、Desktop 以外のサーバーでの有無は、確認した公式ドキュメント（hooks.md、agent-sdk/typescript.md の `McpServerProvenance`）に記載なし
+
 ## イベント詳細
 
 ### SessionStart

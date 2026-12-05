@@ -168,6 +168,10 @@ context: fork
 background: false
 ```
 
+`background: false` を指定したスキルは、実行中も会話内にとどまります。Desktop・クラウド・Remote Control のセッションでは、実行中のスキルに「Run in background」が用意されています（サードパーティプロバイダーを除く）。
+
+- TODO: 要確認 — 「Run in background」の操作と `background: false` の関係の詳細は、確認した公式ドキュメント（skills.md）に記載なし
+
 **allowed-tools**:
 
 スキル実行時に使用可能なツールを制限。省略時は会話から継承。
