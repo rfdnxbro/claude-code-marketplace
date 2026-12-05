@@ -138,6 +138,12 @@ Claude Code は hooks モジュールのソースを実行前に静的解析し�
 - `Box` は `width`（数値または `"40%"` などの割合）と `backgroundColor` を持つため、全サーフェス共通のゲージを Box の入れ子で描ける
 - サーフェスに無い要素や受け付けない prop を含むツリーは検証で落ち、その hook だけがスキップされる
 - リスト内の Button には固有の `key` を付ける
+- ターミナルでは、`Button` が `Box` と `Image` を子要素として1つのコントロールにまとめられる（ピクチャーカード）
+- `Pane` では `overflowY="scroll"` を指定できる
+- 実行中の `Progress` にはスピナーが表示される
+- `Markdown` 内のファイルパスはクリックできる
+- `ui.key` では、どの動作にも割り当てられていない chord を扱える
+- TODO: 要確認 — 上記の対応サーフェス・prop の取りうる値の詳細は、確認した公式ドキュメント（plugins/mods/reference.md、plugins/mods/interface.md）に記載なし
 
 ### 状態と再描画
 
