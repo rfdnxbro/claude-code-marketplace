@@ -821,3 +821,17 @@ class TestCommandNameChars:
         errors = [e for e in result.errors if "U+0007" in e]
         assert len(errors) == 1
         assert errors[0].count("U+0007") == 1
+
+
+class TestFrontmatterSizeLimit:
+    """frontmatter 64 KB 上限のテスト"""
+
+    def test_oversized_frontmatter_is_error(self):
+        content = "---\ndescription: " + "a" * 70000 + "\n---\n本文"
+        result = validate_slash_command(Path("cmd.md"), content)
+        assert any("64 KB" in e for e in result.errors)
+
+    def test_normal_frontmatter_has_no_size_error(self):
+        content = "---\ndescription: 説明\n---\n本文"
+        result = validate_slash_command(Path("cmd.md"), content)
+        assert not any("64 KB" in e for e in result.errors)

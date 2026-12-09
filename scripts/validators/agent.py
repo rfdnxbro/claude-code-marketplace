@@ -13,6 +13,7 @@ from .base import (
     to_str,
     validate_allow_ask_glob_fields,
     validate_effort_field,
+    validate_frontmatter_size,
     validate_kebab_case,
     validate_string_or_list_field,
     validate_tool_pattern_field,
@@ -47,6 +48,8 @@ def validate_agent(file_path: Path, content: str) -> ValidationResult:
     name_str = to_str(name)
     if not name_str:
         return result
+
+    validate_frontmatter_size(result, file_path, content)
 
     add_yaml_warnings(result, file_path, yaml_warnings)
     disabled_warnings = get_disabled_warnings(content)

@@ -526,6 +526,12 @@ zipは配下に`.claude-plugin/`を直接含む構成、または単一のトッ
 | `url` | string | ✓ | zipアーカイブのHTTPS URL。`http://`は非対応。loopback/link-local/クラウドメタデータホストへのURLは拒否される。リダイレクトも同じ条件を満たす必要がある |
 | `sha256` | string | | アーカイブのSHA-256ダイジェスト（16進数64文字、大文字小文字問わず） |
 
+## サードパーティのマーケットプレイスの掲載情報の反映
+
+サードパーティのマーケットプレイスのプラグインでは、マーケットプレイス掲載情報の大半の編集は、プラグインの新バージョンまたは再インストールで初めて利用者に届きます。利用者が新しいコピーを受け取るのは、プラグインの算出バージョンが変わった場合のみです（`plugin.json`の`version`が優先され、次にマーケットプレイスエントリの`version`が使われます）。`version`を省略するとコミットに追従します。
+
+TODO: 要確認 — 「大半の編集」に含まれない項目（新バージョンなしで届く項目）は、plugins/host-marketplace.md・plugins/marketplace-reference.mdに記載なし
+
 ## 予約済み名前（使用不可）
 
 マーケットプレイス名（`marketplace.json` の `name`）には次の名前を使えない。
@@ -645,6 +651,10 @@ export CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS=300000
 
 - `enabledPlugins`: 有効化するプラグインのリスト
 - `extraKnownMarketplaces`: 追加のマーケットプレイス定義（`additionalMarketplaces` という別名でも指定可能）
+
+どちらの設定も、`--add-dir`ディレクトリ自身のtrust dialogが承認された後にのみ反映されます。`enabledPlugins`が反映されるのは対話セッションです。
+
+TODO: 要確認 — 非対話セッション（`claude -p`）で`enabledPlugins`がどう扱われるかは、plugins/marketplace-reference.md・plugins/host-marketplace.md・settings.mdに記載なし
 
 これにより、プロジェクト固有の設定を`--add-dir`ディレクトリ内で管理できます。設定はプロジェクトルートの`.claude.json`と同様の形式で記述できます。
 `extraKnownMarketplaces`が他のtierと同名エントリを定義している場合のマージ挙動は次節を参照。

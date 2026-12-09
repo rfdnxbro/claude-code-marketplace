@@ -21,6 +21,7 @@ from scripts.validators.base import (
     validate_allowed_tools,
     validate_context_field,
     validate_effort_field,
+    validate_frontmatter_size,
     validate_kebab_case,
     validate_string_or_list_field,
     validate_tool_pattern_field,
@@ -693,3 +694,46 @@ class TestValidateKebabCase:
         assert validate_kebab_case("my\nplugin") is not None
         assert validate_kebab_case("my-plugin\u200b") is not None
         assert validate_kebab_case("my-plugin\t") is not None
+
+
+class TestValidateFrontmatterSize:
+    """frontmatterサイズ検証のテスト"""
+
+    @staticmethod
+    def _content(pad: int, close: bool = True) -> str:
+        tail = "\n---\n本文" if close else "\n本文"
+        return "---\nname: x\ndescription: " + "a" * pad + tail
+
+    def test_within_limit(self):
+        result = ValidationResult()
+        validate_frontmatter_size(result, Path("SKILL.md"), self._content(1000))
+        assert not result.has_errors()
+
+    def test_exactly_at_limit(self):
+        base = len(self._content(0).split("\n---\n")[0].encode()) + len("\n---")
+        result = ValidationResult()
+        validate_frontmatter_size(result, Path("SKILL.md"), self._content(64 * 1024 - base))
+        assert not result.has_errors()
+
+    def test_over_limit(self):
+        result = ValidationResult()
+        validate_frontmatter_size(result, Path("SKILL.md"), self._content(64 * 1024))
+        assert result.has_errors()
+        assert "64 KB" in result.errors[0]
+
+    def test_body_size_is_not_counted(self):
+        content = self._content(10) + "b" * (64 * 1024)
+        result = ValidationResult()
+        validate_frontmatter_size(result, Path("SKILL.md"), content)
+        assert not result.has_errors()
+
+    def test_without_frontmatter(self):
+        result = ValidationResult()
+        validate_frontmatter_size(result, Path("SKILL.md"), "a" * (64 * 1024 + 1))
+        assert not result.has_errors()
+
+    def test_unclosed_frontmatter(self):
+        result = ValidationResult()
+        content = self._content(64 * 1024, close=False)
+        validate_frontmatter_size(result, Path("SKILL.md"), content)
+        assert not result.has_errors()

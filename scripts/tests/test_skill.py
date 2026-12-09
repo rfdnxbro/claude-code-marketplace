@@ -940,3 +940,17 @@ class TestSkillFolderNameChars:
         """skills ディレクトリ外では親フォルダ名だけを検査する"""
         result = validate_skill(Path("my\u200bskill/SKILL.md"), self.CONTENT)
         assert any("U+200B" in e for e in result.errors)
+
+
+class TestFrontmatterSizeLimit:
+    """frontmatter 64 KB 上限のテスト"""
+
+    def test_oversized_frontmatter_is_error(self):
+        content = "---\nname: big-skill\ndescription: " + "a" * 70000 + "\n---\n本文"
+        result = validate_skill(Path("SKILL.md"), content)
+        assert any("64 KB" in e for e in result.errors)
+
+    def test_normal_frontmatter_has_no_size_error(self):
+        content = "---\nname: small-skill\ndescription: 説明\n---\n本文"
+        result = validate_skill(Path("SKILL.md"), content)
+        assert not any("64 KB" in e for e in result.errors)

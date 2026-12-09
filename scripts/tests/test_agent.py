@@ -872,3 +872,17 @@ class TestValidateAgent:
         """).strip()
         result = validate_agent(Path("agent.md"), content)
         assert any("model" in w for w in result.warnings)
+
+
+class TestFrontmatterSizeLimit:
+    """frontmatter 64 KB 上限のテスト"""
+
+    def test_oversized_frontmatter_is_error(self):
+        content = "---\nname: big-agent\ndescription: " + "a" * 70000 + "\n---\n本文"
+        result = validate_agent(Path("big-agent.md"), content)
+        assert any("64 KB" in e for e in result.errors)
+
+    def test_normal_frontmatter_has_no_size_error(self):
+        content = "---\nname: small-agent\ndescription: 説明\n---\n本文"
+        result = validate_agent(Path("small-agent.md"), content)
+        assert not any("64 KB" in e for e in result.errors)

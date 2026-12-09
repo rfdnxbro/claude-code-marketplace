@@ -18,6 +18,7 @@ from .base import (
     validate_allowed_tools,
     validate_context_field,
     validate_effort_field,
+    validate_frontmatter_size,
     validate_name_chars,
     validate_string_or_list_field,
     validate_tool_pattern_field,
@@ -34,6 +35,7 @@ def validate_skill(file_path: Path, content: str) -> ValidationResult:
     disabled_warnings = get_disabled_warnings(content)
 
     add_yaml_warnings(result, file_path, yaml_warnings)
+    validate_frontmatter_size(result, file_path, content)
 
     # nameの確認
     name = frontmatter.get("name", "")
