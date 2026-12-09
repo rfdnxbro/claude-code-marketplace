@@ -18,6 +18,7 @@ from .base import (
     validate_allowed_tools,
     validate_context_field,
     validate_effort_field,
+    validate_frontmatter_size,
     validate_name_chars,
     validate_string_or_list_field,
     validate_tool_pattern_field,
@@ -83,6 +84,7 @@ def validate_slash_command(file_path: Path, content: str) -> ValidationResult:
     disabled_warnings = get_disabled_warnings(content)
 
     add_yaml_warnings(result, file_path, yaml_warnings)
+    validate_frontmatter_size(result, file_path, content)
 
     # description / name フィールドに引用符なしのYAMLブール値キーワードが使われていないか確認
     bool_fields = _find_unquoted_bool_fields(content)

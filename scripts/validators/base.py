@@ -228,6 +228,30 @@ def parse_frontmatter(content: str) -> tuple[dict[str, Any], str, list[str]]:
     return parser.frontmatter, body, parser.warnings
 
 
+# frontmatter（ファイル冒頭の `---` から閉じ `---` まで）の上限サイズ（64 KB）
+MAX_FRONTMATTER_BYTES = 64 * 1024
+
+
+def validate_frontmatter_size(result: ValidationResult, file_path: Path, content: str) -> None:
+    """
+    frontmatterが64 KBを超えていないか検証する
+
+    超過したスキル・コマンド・エージェントは Claude Code に読み込まれない。
+    サイズは開始 `---` 行から閉じ `---` 行までをUTF-8のバイト数で数える。
+    """
+    if not content.startswith("---"):
+        return
+    lines = content.split("\n")
+    end_idx = _find_frontmatter_boundary(lines)
+    if end_idx == -1:
+        return
+    size = len("\n".join(lines[: end_idx + 1]).encode("utf-8"))
+    if size > MAX_FRONTMATTER_BYTES:
+        result.add_error(
+            f"{file_path.name}: frontmatterが64 KBを超えているため読み込まれません: {size}バイト"
+        )
+
+
 def validate_kebab_case(name: str) -> str | None:
     """
     kebab-case形式（小文字とハイフン）を検証する

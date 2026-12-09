@@ -31,6 +31,8 @@ paths: plugins/*/skills/**/SKILL.md, plugins/*/SKILL.md, .claude/skills/**/SKILL
 
 ## Frontmatter
 
+ファイル冒頭のfrontmatterが64 KBを超えるスキルは読み込まれない（`/status` が該当ファイルを示す）。本リポジトリのバリデーターは64 KB（65,536バイト）超をエラーにする。
+
 ```yaml
 ---
 name: processing-something
