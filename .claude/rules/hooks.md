@@ -782,6 +782,10 @@ EOF
 | `effort.level` | 現在のエフォートレベル（`low` / `medium` / `high` / `xhigh` / `max`） |
 | `agent_id` | サブエージェントから実行された場合のエージェントID |
 | `agent_type` | `--agent`フラグで起動された場合のエージェントタイプ |
+| `model` | モデル。ツール系・パーミッション系・`Stop`フックの入力に含まれる |
+| `context_window.context_window_size` | コンテキストウィンドウのサイズ。ツール系・パーミッション系・`Stop`フックの入力に含まれる |
+
+TODO: 要確認 — `model` と `context_window.context_window_size` が含まれるイベントの正確な範囲（「ツール系・パーミッション系・`Stop`」に該当する具体的なイベント名）と、値の型・形式は、公式 hooks.md に記載がなく確認できていません。
 
 ### Stop / SubagentStop イベントの入力
 
@@ -1842,6 +1846,10 @@ ask: [
 
 - `deny` ルールはフックの `allow` 判断より常に優先される
 - エンタープライズのマネージド設定による制限はフックによって回避できない
+
+### autoモードでのフック承認
+
+autoモードでは、スキル・コマンド・エージェントのfrontmatterで定義したフックによる承認は無視される。settingsとプラグインのフックは、引き続き承認できる。
 
 ### 関連ドキュメント
 
