@@ -97,6 +97,10 @@ my-plugin/
 
 `bin/` ディレクトリは plugin.json での指定不要で自動的に PATH に追加されます。
 
+`claude plugin validate` は、`bin/` フォルダ内にファイルがあるプラグインを警告ではなくノート（`--json` 出力の `notes`）として報告します。ノートのため `--strict` を指定しても検証は失敗しません。
+
+TODO: 要確認 — ノートの具体的な文言、および claude.ai が `bin/` を持つプラグインを受け付けない点は、plugins/cli-reference.md に記載なし
+
 ## `experimental` ブロック
 
 `themes` と `monitors` は `"experimental"` ブロック配下に宣言することが推奨されます。トップレベル宣言も動作しますが、`claude plugin validate` が警告を出します。
