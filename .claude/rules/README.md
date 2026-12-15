@@ -47,7 +47,7 @@
 | `$ARGUMENTS` | フック入力JSON / コマンド引数（全体） | hooks, slash-commands |
 | `$ARGUMENTS[0]`, `$ARGUMENTS[1]`... | インデックス指定引数（ブラケット記法） | slash-commands |
 | `$0` | コマンド名自体 | slash-commands |
-| `$1`, `$2`, `$3`... | 位置指定引数のショートハンド | slash-commands |
+| `$1`, `$2`, `$3`... | 位置指定引数のショートハンド（1桁のみ。10番目以降は `$ARGUMENTS[10]`） | slash-commands |
 | `${VAR}` | 任意の環境変数を展開 | mcp-servers, lsp-servers |
 | `${VAR:-default}` | デフォルト値付き環境変数 | mcp-servers, lsp-servers |
 | `CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS` | Gitクローンのタイムアウト（ミリ秒）。デフォルト120000（120秒） | marketplace |
