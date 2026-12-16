@@ -1749,6 +1749,18 @@ autoモード（自動モード）のクラシファイアーがツール実行�
 - `UserPromptSubmit` フックは、スキル／カスタムスラッシュコマンドの展開前に実行されます。プロンプトをブロックした場合、埋め込みシェルコマンドも実行されません（[slash-commands.md](slash-commands.md)を参照）。
 - スキルのfrontmatterで定義した `UserPromptSubmit` フックは、そのスキルを呼び出したプロンプトの次のプロンプトから初めて実行されます（[skill-authoring.md](skill-authoring.md)を参照）。
 
+**入力JSON:**
+
+共通の入力フィールドに加えて、`prompt`（送信されたテキスト）を受け取ります。プロンプトと一緒に画像・ドキュメントが送られた場合は `attachments` 配列も受け取ります。
+
+| フィールド | 説明 |
+|-----------|------|
+| `attachments[].type` | `image` または `document` |
+| `attachments[].media_type` | メディアタイプ（省略される場合がある） |
+| `attachments[].file_path` | 保存された画像のファイルパス（保存された画像のみ） |
+
+`@` などでパス参照されたファイルは `attachments` に含まれません。
+
 **出力JSON:**
 
 `UserPromptSubmit` フックは `hookSpecificOutput.sessionTitle` フィールドをサポートしています。これを使用すると、セッションのタイトルをカスタマイズできます。
