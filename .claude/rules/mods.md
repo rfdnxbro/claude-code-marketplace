@@ -105,6 +105,7 @@ Claude Code は hooks モジュールのソースを実行前に静的解析し�
 | コマンド | `command.run` / `command.describe` | スラッシュコマンドの実行（自前登録したコマンドへの応答）、一覧での説明 |
 | 描画 | `ui.render` | 描画サイトへのツリー供給（下記） |
 | | `ui.press` / `ui.input` / `ui.select` | Button / Input / Select の操作 |
+| | `ui.offer` | Claude Code 自身のアップセル・ヒントのトースト、およびプロンプト提案（`kind: 'suggestion'`）の生成前に発火。`{ isShown: false }` を返すと辞退できる。`place`（`'toast'` / `'prompt'`）で絞れ、`place: 'toast'` で一致させるとトーストだけ受け取れる |
 
 > typeahead（スラッシュコマンド候補）の上下キーでの選択移動を検知するイベントはない。
 
