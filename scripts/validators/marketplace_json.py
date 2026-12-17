@@ -214,6 +214,15 @@ def validate_marketplace_json(file_path: Path, content: str) -> ValidationResult
                         "未知のフィールドです。plugin.json に記述してください"
                     )
 
+            # エントリの hooks はインラインオブジェクトのみ有効（ファイルパス・配列は読み込まれない）
+            entry_hooks = plugin.get("hooks")
+            if isinstance(entry_hooks, (str, list)):
+                result.add_warning(
+                    f"{file_path.name}: plugins[{i}].hooksにファイルパスまたは配列は"
+                    "指定できません（読み込まれません）。イベント名をキーとするインラインの"
+                    "オブジェクトを指定するか、プラグイン側の hooks/hooks.json に記述してください"
+                )
+
             # defaultEnabled の確認（v2.1.154以降）
             default_enabled = plugin.get("defaultEnabled")
             if default_enabled is not None and not isinstance(default_enabled, bool):

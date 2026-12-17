@@ -65,6 +65,8 @@
 | `CLAUDECODE` | `1` に設定済み（Stdio MCPサーバーのサブプロセス環境で利用可能） | mcp-servers |
 | `${CLAUDE_EFFORT}` | 現在のエフォートレベル。値: `low` / `medium` / `high` / `xhigh`（対応モデルでのみ利用可能。非対応モデルでは `high` にフォールバック） / `max` | skills, hooks |
 | `CLAUDE_CODE_ENABLE_TODO_TOOLS` | `1` を設定すると、一部モデルでデフォルト無効化されたTodo/タスク管理ツール（`TaskCreate`/`Get`/`Update`/`List`, `TodoWrite`）を復活させる | hooks |
+| `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | 1セッションで同時に実行できるサブエージェント数の上限を、正の整数で指定する | agents |
+| `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS` | `1` を設定すると、`run_in_background` パラメータ・Ctrl+B・自動的なバックグラウンド移行などバックグラウンドタスク全般が無効になる | hooks |
 | `CLAUDE_CODE_SUBAGENT_MODEL` | デフォルトのサブエージェントモデルを設定。エージェント定義の`model`フィールドや呼び出し時の明示的なモデル指定が優先される | agents |
 | `CLAUDE_CODE_SUBAGENT_EFFORT` | 他で指定がない場合にサブエージェントが動作するeffortレベルを設定。セッションのeffortは継承しない | agents |
 | `COLUMNS` | ステータスラインコマンド実行時のターミナルの列数 | statusline |

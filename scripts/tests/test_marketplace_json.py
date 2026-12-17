@@ -1605,6 +1605,41 @@ class TestCommandSource:
         assert not result.has_errors()
 
 
+class TestEntryHooks:
+    """プラグインエントリの hooks フィールドのテスト"""
+
+    @staticmethod
+    def _validate(hooks):
+        content = json.dumps(
+            {
+                "name": "my-marketplace",
+                "owner": {"name": "Team Name"},
+                "plugins": [
+                    {"name": "plugin-one", "source": "./plugins/plugin-one", "hooks": hooks}
+                ],
+            }
+        )
+        return validate_marketplace_json(Path("marketplace.json"), content)
+
+    def test_inline_object_is_valid(self):
+        """インラインオブジェクトは警告なし"""
+        result = self._validate({"PreToolUse": [{"matcher": "Bash", "hooks": []}]})
+        assert not result.has_errors()
+        assert not result.warnings
+
+    def test_file_path_warns(self):
+        """ファイルパスは警告"""
+        result = self._validate("./hooks/hooks.json")
+        assert not result.has_errors()
+        assert any("plugins[0].hooks" in w for w in result.warnings)
+
+    def test_array_warns(self):
+        """配列は警告"""
+        result = self._validate(["./hooks/hooks.json"])
+        assert not result.has_errors()
+        assert any("plugins[0].hooks" in w for w in result.warnings)
+
+
 class TestDefaultEnabled:
     """プラグインエントリの defaultEnabled フィールドのテスト（v2.1.154以降）"""
 

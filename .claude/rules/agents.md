@@ -444,6 +444,12 @@ export CLAUDE_CODE_SUBAGENT_MODEL=haiku
 
 `CLAUDE_CODE_SUBAGENT_EFFORT` を設定すると、他でeffortが指定されていない場合にサブエージェントが動作するeffortレベルを指定できます。設定しない場合と異なり、セッションのeffortは継承されません。
 
+### `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 環境変数
+
+`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` を正の整数で設定すると、1セッションで同時に実行できるサブエージェント数の上限を変更できます。上限に達すると、Agent ツールでの新規起動は `Concurrent subagent limit reached` で失敗します。
+
+TODO: 要確認 — デフォルト値が未解決。CHANGELOG は 64（メモリ4GB以下は32）、公式ドキュメント（sub-agents.md / env-vars.md）は「at least 20」と記載しており食い違う。
+
 ## CLIコマンド
 
 ### claude agents

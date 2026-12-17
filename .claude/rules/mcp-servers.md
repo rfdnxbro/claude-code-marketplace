@@ -448,9 +448,24 @@ TODO: 要確認 — `bareElicitationCapability: true` が具体的にクライ�
 
 MCPツール自身が `_meta['anthropic/alwaysLoad']` を `false` に設定している場合、`--mcp-config` で渡されたサーバー・Agent SDK が提供するサーバー・プラグインが提供するサーバーでは、サーバー設定の `alwaysLoad: true` よりツール側の指定が優先され、そのツールは遅延ロードのままになります。それ以外のサーバー（ユーザー自身の `.mcp.json` 等）では、サーバー設定の `alwaysLoad: true` に従って先にロードされます。
 
+## MCPサーバーからのイベント購読（パブリックベータ）
+
+接続中のMCPサーバーがMCPイベント（ビルド完了など）を提供している場合、Claudeはそのイベントを購読し、到着時に作業を開始できる。`.mcp.json` などのフィールドで設定するものではなく、環境変数 `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1` を設定して Claude Code を起動することで有効になる。
+
+- アカウント: Pro / Max / Ultra プランの claude.ai サインイン
+- セッション: Code Mode をオフにしたローカルの対話ターミナルセッション（Code Mode が有効な場合は `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0` も設定する）
+- サーバー: プロトコルリビジョン 2026-07-28 の HTTP または stdio サーバー。claude.ai コネクタは未対応
+- `bypassPermissions` や `dontAsk` などの権限モードでは購読できない
+
+購読するのは信頼できるサーバーのイベントだけにする。イベントにはプロンプトインジェクションとなるテキストが含まれうる。
+
+TODO: 要確認 — プラグインが提供するMCPサーバーがイベントを購読できるかは、公式ドキュメント mcp.md の該当節に記載がない。
+
 ## 設定が必要な同梱 `.mcpb` MCPサーバー
 
 `plugin.json` の `mcpServers` には、`.mcpb`（または `.dxt`）バンドルのパス（`"./bundle.mcpb"`）や https URL も指定できる（→ [plugin-manifest.md](plugin-manifest.md)）。バンドルのマニフェストが `user_config` ブロックで必須の設定を宣言していて、その値が未保存の場合、そのサーバーは起動しない。`/plugin` の Errors タブ・インストール時のメッセージ・`claude plugin install` がその旨を表示し、Configure へ誘導する。
+
+バンドルのマニフェストに `args` を書かなくてもサーバーは起動する。
 
 ユーザーは次のどちらかで値を設定する:
 
