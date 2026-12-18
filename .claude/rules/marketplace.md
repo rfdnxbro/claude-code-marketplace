@@ -864,6 +864,12 @@ macOS plistまたはWindows Registryで設定します:
 
 このメッセージはプラグインのデフォルト信頼警告に追記されて表示されます。組織固有のポリシー案内やサポート連絡先の追加に活用できます。
 
+## pluginRedirectsマネージド設定
+
+管理設定の `pluginRedirects` により、組織はユーザーをあるプラグインから、自組織が管理するマーケットプレイス内の審査済みコピーへ移行できます。移行後も、プラグインの有効状態と非機密オプションは引き継がれます。
+
+TODO: 要確認 — `pluginRedirects` のスキーマ（キーと値の形式、フィールド名）は未確認。`plugins/org.md`、`settings-reference.md`、`managed-settings.md`、`plugins/loading.md`、`plugins/marketplace-reference.md`、`plugins/troubleshooting.md` に記載がない。
+
 ## `--plugin-dir` での `.zip` アーカイブ指定
 
 `--plugin-dir` はディレクトリだけでなく `.zip` アーカイブも受け入れます。
