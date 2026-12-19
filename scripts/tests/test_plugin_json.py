@@ -1347,3 +1347,44 @@ class TestModTypes:
         content = json.dumps({"name": "my-mod", "types": ["./types/index.d.ts"]})
         result = validate_plugin_json(Path("plugin.json"), content)
         assert any("types" in e and "文字列" in e for e in result.errors)
+
+
+class TestComponentFileExtension:
+    """commands / outputStyles / workflows のファイル拡張子の検証"""
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("commands", "./commands/review.txt"),
+            ("outputStyles", "./styles/terse.json"),
+            ("workflows", "./workflows/audit.md"),
+        ],
+    )
+    def test_wrong_extension_warns(self, field, value):
+        content = json.dumps({"name": "my-plugin", field: value})
+        result = validate_plugin_json(Path("plugin.json"), content)
+        assert any(field in w and "読み込まれません" in w for w in result.warnings)
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("commands", ["./commands/", "./extra/review.md"]),
+            ("outputStyles", "./styles/terse.md"),
+            ("workflows", "./workflows/audit.js"),
+            ("workflows", "./workflows/"),
+        ],
+    )
+    def test_valid_extension_no_warning(self, field, value):
+        content = json.dumps({"name": "my-plugin", field: value})
+        result = validate_plugin_json(Path("plugin.json"), content)
+        assert not any("読み込まれません" in w for w in result.warnings)
+
+    def test_wrong_extension_in_array_warns(self):
+        content = json.dumps({"name": "my-plugin", "workflows": ["./a.js", "./b.ts", 1]})
+        result = validate_plugin_json(Path("plugin.json"), content)
+        assert any("b.ts" in w for w in result.warnings)
+
+    def test_commands_object_map_skipped(self):
+        content = json.dumps({"name": "my-plugin", "commands": {"s": {"source": "./s.txt"}}})
+        result = validate_plugin_json(Path("plugin.json"), content)
+        assert not any("読み込まれません" in w for w in result.warnings)

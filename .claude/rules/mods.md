@@ -186,6 +186,12 @@ if (auth) {                                 // API キー・ゲートウェイ�
   - 5時間・週次の枠: `five_hour` / `seven_day` の `utilization` と `resets_at`
 - 失敗時は `Retry-After` に従って間隔を空ける。呼び出し頻度は分単位にとどめる
 
+## MCP ツールの呼び出し
+
+- `$.mcp.call` は接続済み MCP サーバーのツールを呼ぶ（公式: `plugins/mods/api.md`）
+- `$.mcp.call` に `{ asApp: true }` を渡すと、app-only（`_meta.ui.visibility: ["app"]`）のツールを呼べる。app-only のツールはモデルからは見えない
+- TODO: 要確認 — `asApp` の引数の位置・型は `plugins/mods/api.md` / `plugins/mods/reference.md` に記載がなく（型宣言は GitHub の `claude-code.d.ts` で公開）、未確認
+
 ## スキル情報の取得
 
 - `skill.prompt`: スキル展開時に `e.path`（SKILL.md の絶対パス。組み込みスキルなどファイルが無い場合は無し）、`e.frontmatter`、`e.text`（展開後の本文）が取れる
