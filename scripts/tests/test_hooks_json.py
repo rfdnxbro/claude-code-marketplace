@@ -5,6 +5,8 @@ hooks_json.py のテスト
 import json
 from pathlib import Path
 
+import pytest
+
 from scripts.validators.hooks_json import validate_hooks_json
 
 
@@ -295,6 +297,22 @@ class TestValidateHooksJson:
         )
         result = validate_hooks_json(Path("hooks.json"), content)
         assert not result.has_errors()
+
+    @pytest.mark.parametrize("value", ["continue", "block"])
+    def test_on_failure_valid(self, value):
+        """onFailureが"continue"/"block"なら有効"""
+        hook = {"type": "mcp_tool", "server": "s", "tool": "t", "onFailure": value}
+        content = json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [hook]}]}})
+        result = validate_hooks_json(Path("hooks.json"), content)
+        assert not result.has_errors()
+
+    @pytest.mark.parametrize("value", ["ignore", True, 1])
+    def test_on_failure_invalid(self, value):
+        """onFailureが不正な値ならエラー"""
+        hook = {"type": "command", "command": "echo", "onFailure": value}
+        content = json.dumps({"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [hook]}]}})
+        result = validate_hooks_json(Path("hooks.json"), content)
+        assert any("onFailure" in e for e in result.errors)
 
     def test_valid_config_change_hook(self):
         """ConfigChangeフックが有効であることをテスト"""

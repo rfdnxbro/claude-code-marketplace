@@ -174,6 +174,14 @@ def _validate_user_config_mapping(
                     )
 
 
+# ファイルパスで指定できるコンポーネントフィールドと、読み込まれるファイルの拡張子
+_FILE_EXTENSION_RULES = {
+    "commands": ".md",
+    "outputStyles": ".md",
+    "workflows": ".js",
+}
+
+
 def validate_plugin_json(file_path: Path, content: str) -> ValidationResult:
     """plugin.jsonを検証する"""
     result = ValidationResult()
@@ -387,6 +395,22 @@ def validate_plugin_json(file_path: Path, content: str) -> ValidationResult:
                         f"{file_path.name}: skillsにはディレクトリパスを指定してください。"
                         f"ファイルパス（{skill_path}）を指定するとエラーになります"
                     )
+
+    # 拡張子が原因で読み込まれないファイルパス（ディレクトリは拡張子なしのパスとして扱う）
+    for field, allowed_ext in _FILE_EXTENSION_RULES.items():
+        value = data.get(field)
+        paths = [value] if isinstance(value, str) else value
+        if not isinstance(paths, list):
+            continue
+        for item in paths:
+            if not isinstance(item, str):
+                continue
+            suffix = Path(item).suffix
+            if suffix and suffix != allowed_ext:
+                result.add_warning(
+                    f"{file_path.name}: {field}のファイル（{item}）は拡張子が{allowed_ext}"
+                    f"ではないため読み込まれません"
+                )
 
     # デフォルトパスと同一のコンポーネント参照は冗長
     default_paths = {
