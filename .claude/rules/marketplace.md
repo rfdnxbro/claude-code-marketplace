@@ -378,6 +378,8 @@ npmレジストリからプラグインをインストール:
 
 #### インストール時の制約
 
+npmソースのプラグインのインストールには npm 7 以降が必要。`npm` をラップするスクリプトを使う場合、ラッパーは `NODE_OPTIONS` を引き継ぎ、`npm` と同じフォルダに置く必要がある。TODO: 要確認 — plugins/marketplace-reference.md・plugins-reference.md に記載なし（CHANGELOGのみ）。
+
 npmパッケージの取得には `npm pack --ignore-scripts` 相当の方式が使われ、整合性検証（integrity-verified）も行われる。そのため、`preinstall`/`postinstall` などのnpm lifecycleスクリプトはインストール時に実行されない。ビルドが必要なプラグインをnpmソースで配布する場合は、ビルド成果物をあらかじめnpmパッケージに含めておく必要がある（postinstallでのビルドには依存できない）。
 
 #### ソースとして指定できるもの

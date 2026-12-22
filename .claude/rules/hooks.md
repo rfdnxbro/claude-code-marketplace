@@ -243,6 +243,11 @@ MCPツールをフック内から直接呼び出す:
 | `type` | string | ✓ | `"mcp_tool"` を指定 |
 | `server` | string | ✓ | 呼び出すMCPサーバー名（`mcpServers` で定義したキー名） |
 | `tool` | string | ✓ | 呼び出すツール名 |
+| `onFailure` | string | | `"continue"` または `"block"`。フックが失敗したときにフックを起動したアクションを続行するかを決める。[onFailure フィールド](#onfailure-フィールド)を参照 |
+
+MCPサーバーの再起動や接続断が続く場合、`mcp_tool` フックはアクションをブロックせず再試行する。そのため、フックが2回実行されることがある。再試行が失敗した場合にアクションをブロックするには `"onFailure": "block"` を指定する。MCPサーバーのセッション期限切れ直後や、リモートHTTPSサーバーが接続を拒否した後にフックが応答しない場合も、`"onFailure": "block"` を指定するとアクションをブロックする。
+
+ツールが `isError: true` を返した場合、フックはブロックしないエラーを出して処理を続行する。ブロックするには `"onFailure": "block"` を指定する。
 
 ### http（HTTPリクエスト）
 
@@ -333,6 +338,30 @@ HTTPフックのレスポンスでJSONを返さない場合（200以外のステ
 
 - **`SessionStart` および `Setup` イベントでは使用不可**: HTTPフックはこれらのイベントに対応していません
 - **サンドボックスモード時のプロキシ経由ルーティング**: サンドボックスモードが有効な場合、HTTPフックはサンドボックスネットワークプロキシ経由でルーティングされ、ドメイン許可リストが適用されます
+
+## onFailure フィールド
+
+`command`・`http`・`mcp_tool` フックに `"onFailure"` を指定すると、フックが失敗またはタイムアウトしたときにアクションをブロックするかを制御できる。
+
+| 値 | 動作 |
+|----|------|
+| `"continue"` | アクションを続行する |
+| `"block"` | そのイベントでの exit code 2 と同じ扱いでアクションをブロックする（`PermissionRequest` では要求を拒否する） |
+
+未指定の場合、多くのイベントではフックが失敗してもアクションは続行される。
+
+```json
+{
+  "type": "mcp_tool",
+  "server": "my-mcp-server",
+  "tool": "tool-name",
+  "onFailure": "block"
+}
+```
+
+`Stop`・`SubagentStop`・`TaskCompleted`・`TeammateIdle` フックと、`async` / `asyncRewake` を指定したバックグラウンドの `command` フックでは、このフィールドは効果を持たない。
+
+> 出典: 公式ドキュメント hooks.md「Block the action when a hook fails」節
 
 ## フックタイプ制限
 
@@ -616,6 +645,8 @@ printf '{"continue": true, "terminalSequence": "\a"}'
 |-----------|---|------|
 | `updatedToolOutput` | string | ツールの出力を置き換える文字列。すべてのツール（Bash、Edit、Write、MCPツール等）に対応 |
 
+> **注意**: managed な `PostToolUse` フックが出力を書き換えても、失敗したツール呼び出しはエラーのまま維持され、成功には変わらない。TODO: 要確認 — 「managed」にプラグイン提供のフックが含まれるかは、公式ドキュメントの hooks.md に定義がなく確認できていない（hooks.md ではプラグインのフックと managed settings が別々に扱われている）。
+>
 > **注意**: フックスクリプトが **50K文字を超える出力** を返した場合、コンテキストに直接注入される代わりに **ディスクに保存** され、ファイルパスとプレビューのみが提供されます。大量の出力を返すフックの動作に注意してください。
 >
 > **注意**: `permissionDecision: "ask"` を返しても、`permissions.deny` ルールが設定されている場合は **deny が優先** されます。

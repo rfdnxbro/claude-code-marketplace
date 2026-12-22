@@ -344,6 +344,12 @@ def validate_hooks_json(file_path: Path, content: str) -> ValidationResult:
                             f"{file_path.name}: mcp_toolタイプにtoolフィールドがありません"
                         )
 
+                # onFailureの確認（"continue" または "block"）
+                if "onFailure" in h and h["onFailure"] not in ("continue", "block"):
+                    result.add_error(
+                        f'{file_path.name}: onFailureは"continue"または"block"が必要です'
+                    )
+
                 # onceの確認（boolean型）
                 once = h.get("once")
                 if once is not None and not isinstance(once, bool):

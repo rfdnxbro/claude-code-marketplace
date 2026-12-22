@@ -1125,6 +1125,51 @@ class TestValidateHooksJson:
         assert result.has_errors()
         assert any("continueOnBlock" in e for e in result.errors)
 
+    def test_on_failure_valid_values(self):
+        """onFailureが"continue"/"block"で有効であることをテスト"""
+        for value in ("continue", "block"):
+            content = json.dumps(
+                {
+                    "hooks": {
+                        "PreToolUse": [
+                            {
+                                "matcher": "Bash",
+                                "hooks": [
+                                    {
+                                        "type": "mcp_tool",
+                                        "server": "s",
+                                        "tool": "t",
+                                        "onFailure": value,
+                                    }
+                                ],
+                            }
+                        ]
+                    }
+                }
+            )
+            result = validate_hooks_json(Path("hooks.json"), content)
+            assert not result.has_errors()
+
+    def test_on_failure_invalid_value(self):
+        """onFailureが不正な値の場合エラーになることをテスト"""
+        content = json.dumps(
+            {
+                "hooks": {
+                    "PreToolUse": [
+                        {
+                            "matcher": "Bash",
+                            "hooks": [
+                                {"type": "command", "command": "echo test", "onFailure": "retry"}
+                            ],
+                        }
+                    ]
+                }
+            }
+        )
+        result = validate_hooks_json(Path("hooks.json"), content)
+        assert result.has_errors()
+        assert any("onFailure" in e for e in result.errors)
+
     def test_session_start_rejects_prompt_type(self):
         """SessionStartフックでpromptタイプがエラーになることをテスト（v2.1.142）"""
         content = json.dumps(
